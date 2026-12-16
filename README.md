@@ -62,7 +62,52 @@ python report.py --data speechocean762 --model base.en
 
 ## Results
 
-RESULTS_PENDING
+Whisper `base.en` (int8, CPU), run on 619 learner clips and 60 silent clips, 2,037 runs in total. Mistake words: 858. Correct words: 3,148.
+
+### 1. The script makes Whisper repair mistakes
+
+| | `script` | `no_script` | `hear_first` |
+|---|---|---|---|
+| Mistake written as the dictionary word | **61.4%** (527/858) | 15.5% (133/858) | 15.4% (132/858) |
+| Correct word written as something else | 3.1% (98/3,148) | 21.5% (676/3,148) | 21.4% (673/3,148) |
+| Perfectly read clip with at least one word changed | 4.7% (7/150) | 47.3% (71/150) | 46.7% (70/150) |
+| Silent clip that gets text | 78.3% (47/60) | 78.3% (47/60) | **0.0%** (0/60) |
+
+With the target sentence in its prompt, Whisper writes the correct word for 61% of real mistakes,
+four times as often as without it. This is the same effect Stimuler found in audio LLMs. The script
+also hides most of Whisper's own errors on correct speech, so a tutor built this way looks accurate
+on good readers and misses most mistakes.
+
+Without the script, Whisper writes 85% of mistakes as something else, but it also changes 21% of
+words that experts scored perfect. 47% of perfectly read clips would get a false alarm, against
+Stimuler's bar of 10% or less.
+
+Whisper writes text for 78% of clips where nobody speaks, with or without the script. Its
+voice-activity filter fixes that completely (0 of 60).
+
+### 2. The hear-first checker does not reach the 10% bar
+
+| Confidence gate | Mistakes caught | Correct words flagged | Perfect clips flagged | Precision |
+|---|---|---|---|---|
+| 0.0 | 84.1% (722/858) | 21.1% (663/3,148) | 46.7% (70/150) | 0.52 |
+| 0.5 | 46.9% (402/858) | 11.8% (370/3,148) | 35.3% (53/150) | 0.52 |
+| 0.7 | 31.8% (273/858) | 7.5% (237/3,148) | 28.0% (42/150) | 0.54 |
+| 0.85 | 20.9% (179/858) | 4.4% (140/3,148) | 22.0% (33/150) | 0.56 |
+
+Raising the gate cuts false alarms, but it cuts caught mistakes faster, and precision stays near
+0.5 at every gate. At its strictest the checker still flags 22% of perfectly read clips. That is
+worse than simply giving Whisper the script (38.6% of mistakes caught, 4.7% of perfect clips flagged).
+
+### What this says
+
+- Taking the script away is not enough on its own. A general speech recogniser like `base.en`
+  mishears too much accented speech, so without the script it raises false alarms, and with it it
+  repairs mistakes. Neither is a usable tutor.
+- The silence problem has a cheap fix: a voice-activity filter before decoding.
+- The result supports the direction in Stimuler's post: judge pronunciation with a scorer that
+  aligns the audio to the expected phones, and keep free-form transcription out of the decision.
+- Next steps worth trying: a larger Whisper model, and a phone-level scorer (such as goodness of
+  pronunciation) on the same clips, compared at the same 10% false-alarm bar.
 
 ## Limits
 
