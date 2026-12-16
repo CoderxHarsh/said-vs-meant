@@ -106,8 +106,20 @@ worse than simply giving Whisper the script (38.6% of mistakes caught, 4.7% of p
 - The silence problem has a cheap fix: a voice-activity filter before decoding.
 - The result supports the direction in Stimuler's post: judge pronunciation with a scorer that
   aligns the audio to the expected phones, and keep free-form transcription out of the decision.
-- Next steps worth trying: a larger Whisper model, and a phone-level scorer (such as goodness of
-  pronunciation) on the same clips, compared at the same 10% false-alarm bar.
+
+### How I'd push the false alarms down
+
+None of these is built yet. Each would be measured on the same clips against the same 10% bar.
+
+1. **Use the script to know where to listen, not what to hear.** Force-align the audio to the
+   target's phones and score each phone (goodness of pronunciation), so a word is judged by its
+   sounds and not by what a recogniser guesses.
+2. **Compare the target against the best alternative.** Score how likely the audio is under the
+   target word versus the word Whisper heard, and flag only when the alternative wins by a clear margin.
+3. **Set the threshold on held-out data.** Tune it on speechocean762's train split to hit at most
+   10% flagged perfect clips, then report how many mistakes it catches at that bar on the test split.
+4. **Try a stronger recogniser.** `base.en` is small. Most of its 21% errors on perfect words are its
+   own mishearing of accented and children's speech, which a larger model should cut.
 
 ## Limits
 
