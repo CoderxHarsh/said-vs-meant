@@ -52,7 +52,7 @@ From inside this repo:
 git clone --depth 1 https://github.com/jimbozhang/speechocean762   # about 1.2 GB, git-ignored
 uv venv && source .venv/bin/activate        # Windows: .venv\Scripts\activate
 uv pip install -r requirements.txt
-python -m unittest discover -s tests -t .   # 8 tests, no model needed
+python -m unittest discover -s tests -t .   # 9 tests, no model needed
 python run.py --data speechocean762 --model base.en          # add --limit 20 for a quick try
 python report.py --data speechocean762 --model base.en
 ```

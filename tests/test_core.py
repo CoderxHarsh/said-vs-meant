@@ -46,5 +46,19 @@ class Checker(unittest.TestCase):
         self.assertTrue(flag(s, self.LEX, 0.5))
 
 
+class ReadWav(unittest.TestCase):
+    def test_silence_clip_reads_as_float(self):
+        import tempfile
+        from pathlib import Path
+        from said_vs_meant.asr import read_wav
+        from said_vs_meant.data import silence_clips
+        with tempfile.TemporaryDirectory() as d:
+            clip = silence_clips(Path(d), n_each=1)[2]   # the hum clip
+            x = read_wav(str(clip.path))
+            self.assertEqual(str(x.dtype), "float32")
+            self.assertGreater(len(x), 16000 * 2 - 1)
+            self.assertLessEqual(float(abs(x).max()), 1.0)
+
+
 if __name__ == "__main__":
     unittest.main()
